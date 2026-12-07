@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 魔法畫筆與體感音樂指揮台</title>
+  <script src="https://jsdelivr.net" crossorigin="anonymous"></script>
+  <script src="https://jsdelivr.net" crossorigin="anonymous"></script>
+  <style>
+    body {
+      font-family: "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background-color: #1A1A2E;
+      color: #FFFFFF;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    header {
+      background: linear-gradient(135deg, #E94560 0%, #533483 100%);
+      padding: 20px;
+      border-bottom-left-radius: 25px;
+      border-bottom-right-radius: 25px;
+    }
+    h1 { margin: 0; font-size: 1.7rem; }
+    p.subtitle { font-size: 0.95rem; margin-top: 6px; color: #EAEAEA; }
+
+    .stage-box {
+      max-width: 860px;
+      margin: 20px auto 40px;
+      padding: 15px;
+      background: #16213E;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0F3460;
+      aspect-ratio: 4 / 3;
+      border: 3px solid #E94560;
+    }
+    video { display: none; }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .btn-main {
+      background: linear-gradient(90deg, #FF6B6B, #FF8E53);
+      color: white;
+      border: none;
+      padding: 13px 30px;
+      font-size: 1.1rem;
+      border-radius: 50px;
+      cursor: pointer;
+      margin-bottom: 12px;
+      font-weight: bold;
+      box-shadow: 0 4px 15px rgba(233, 69, 96, 0.5);
+    }
+    #status { color: #4ECDC4; font-weight: bold; margin-bottom: 10px; font-size: 0.95rem; }
+    .guide-bar {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 0.85rem;
+    }
+    .tag { padding: 5px 12px; border-radius: 20px; background: rgba(255,255,255,0.1); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎨 AI 隔空魔法畫筆 × 體感音樂 DJ 台</h1>
+  <p class="subtitle">不用摸螢幕！對著鏡頭揮動手指畫出彩色軌跡，即時轉化為鼓點、和弦與小提琴旋律</p>
+</header>
+
+<div class="stage-box">
+  <p id="status">點擊下方按鈕開啟鏡頭，用食指在空中畫畫或觸碰頂部按鈕切換樂器！</p>
+  <button class="btn-main" id="startBtn" onclick="startCamera()">📷 啟動體感魔法舞台</button>
+
+  <div class="canvas-wrapper">
+    <video id="input_video" playsinline></video>
+    <canvas id="output_canvas" width="640" height="480"></canvas>
+  </div>
+
+  <div class="guide-bar">
+    <span class="tag">🔴 紅色畫筆：重音鼓點節奏</span>
+    <span class="tag">🟡 黃色畫筆：鋼琴和弦旋律</span>
+    <span class="tag">🔵 藍色曲線：流動小提琴聲</span>
+    <span class="tag">🎵 DJ 音樂：播放自訂背景樂</span>
+  </div>
+</div>
+
+<script>
+  const videoElement = document.getElementById('input_video');
+  const canvasElement = document.getElementById('output_canvas');
+  const canvasCtx = canvasElement.getContext('2d');
+  const statusText = document.getElementById('status');
+
+  // 建立獨立的「魔法畫布」專門保存空中畫出的彩色線條
+  const paintCanvas = document.createElement('canvas');
+  paintCanvas.width = 640;
+  paintCanvas.height = 480;
+  const paintCtx = paintCanvas.getContext('2d');
+  paintCtx.lineCap = 'round';
+  paintCtx.lineJoin = 'round';
+
+  // 頂部 5 個隔空手勢控制按鈕
+  const controls = [
+    { id: 'red',   x: 75,  y: 50, r: 34, color: '#FF4757', label: '🔴鼓點', cooldown: 0 },
+    { id: 'yellow',x: 195, y: 50, r: 34, color: '#FFA502', label: '🟡和弦', cooldown: 0 },
+    { id: 'blue',  x: 315, y: 50, r: 34, color: '#1E90FF', label: '🔵提琴', cooldown: 0 },
+    { id: 'dj',    x: 445, y: 50, r: 34, color: '#2ED573', label: '🎵DJ樂', cooldown: 0 },
+    { id: 'clear', x: 565, y: 50, r: 34, color: '#747D8C', label: '🧹清除', cooldown: 0 }
+  ];
+
+  let currentMode = 'yellow'; // 預設黃色和弦畫筆
+  let prevPos = [null, null];
+  let lastSoundTime = 0;
+
+  // 自訂背景音樂檔 (可上載 music1.mp3 至 GitHub)
+  const bgMusic = new Audio('music1.mp3');
+  bgMusic.loop = true;
+  let isMusicPlaying = false;
+
+  // 網頁合成器音效引擎 (鼓點、和弦、小提琴)
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  // 1. 紅色畫筆：重音鼓點音效
+  function playDrum(yRatio) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    const startFreq = yRatio < 0.5 ? 220 : 140; // 上方高音鼓，下方重低音鼓
+    osc.frequency.setValueAtTime(startFreq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.18);
+    gain.gain.setValueAtTime(0.7, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.18);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.18);
+  }
+
+  // 2. 黃色畫筆：美妙大調和弦 (C, G, Am, F 循環)
+  const chords = [
+    [261.63, 329.63, 392.00], // C 大調
+    [392.00, 493.88, 587.33], // G 大調
+    [220.00, 261.63, 329.63], // Am 小調
+    [349.23, 440.00, 523.25]  // F 大調
+  ];
+  let chordStep = 0;
+  function playChord() {
+    const notes = chords[chordStep % chords.length];
+    chordStep++;
+    notes.forEach(freq => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.7);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.7);
+    });
+  }
+
+  // 3. 藍色曲線：流動小提琴弦樂聲 (隨手指高低改變音高)
+  function playViolin(yRatio) {
+    const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+    const index = Math.min(scale.length - 1, Math.max(0, Math.floor((1 - yRatio) * scale.length)));
+    const freq = scale[index];
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth'; // 模擬弦樂豐富泛音
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+    gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.14, audioCtx.currentTime + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.45);
+  }
+
+  function triggerMusicByStroke(yRatio) {
+    const now = Date.now();
+    if (currentMode === 'red' && now - lastSoundTime > 220) {
+      lastSoundTime = now;
+      playDrum(yRatio);
+    } else if (currentMode === 'yellow' && now - lastSoundTime > 320) {
+      lastSoundTime = now;
+      playChord();
+    } else if (currentMode === 'blue' && now - lastSoundTime > 160) {
+      lastSoundTime = now;
+      playViolin(yRatio);
+    }
+  }
+
+  function handleControlHit(ctrl) {
+    const now = Date.now();
+    if (now - ctrl.cooldown < 800) return;
+    ctrl.cooldown = now;
+
+    if (ctrl.id === 'clear') {
+      paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+    } else if (ctrl.id === 'dj') {
+      if (!isMusicPlaying) {
+        bgMusic.play().then(() => { isMusicPlaying = true; }).catch(() => { playChord(); });
+      } else {
+        bgMusic.pause();
+        isMusicPlaying = false;
+      }
+    } else {
+      currentMode = ctrl.id;
+    }
+  }
+
+  function onResults(results) {
+    statusText.innerText = "✨ 舞台已啟動！在鏡頭前揮動食指畫畫即可奏樂，觸碰上方圓圈切換模式！";
+    canvasCtx.save();
+    canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+
+    // 1. 鏡像顯示鏡頭畫面
+    canvasCtx.translate(canvasElement.width, 0);
+    canvasCtx.scale(-1, 1);
+    canvasCtx.drawImage(results.image, 0, 0, canvasElement.width, canvasElement.height);
+    canvasCtx.restore();
+
+    // 2. 疊加空中畫出的彩色魔法軌跡
+    canvasCtx.drawImage(paintCanvas, 0, 0);
+
+    // 3. 繪製頂部 5 個體感控制按鈕
+    controls.forEach(c => {
+      const isSelected = (currentMode === c.id) || (c.id === 'dj' && isMusicPlaying);
+      canvasCtx.beginPath();
+      canvasCtx.arc(c.x, c.y, isSelected ? c.r + 5 : c.r, 0, 2 * Math.PI);
+      canvasCtx.fillStyle = c.color;
+      canvasCtx.fill();
+      canvasCtx.lineWidth = isSelected ? 5 : 2;
+      canvasCtx.strokeStyle = isSelected ? '#FFFFFF' : 'rgba(255,255,255,0.6)';
+      canvasCtx.stroke();
+
+      canvasCtx.fillStyle = '#FFFFFF';
+      canvasCtx.font = "bold 14px sans-serif";
+      canvasCtx.textAlign = "center";
+      canvasCtx.fillText(c.label, c.x, c.y + 5);
+    });
+
+    // 4. 追蹤雙手食指指尖畫畫與奏樂
+    if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+      results.multiHandLandmarks.forEach((landmarks, idx) => {
+        const tip = landmarks[8]; // 食指指尖
+        const x = (1 - tip.x) * canvasElement.width;
+        const y = tip.y * canvasElement.height;
+
+        // 檢查是否觸碰頂部控制按鈕
+        let hitControl = false;
+        controls.forEach(c => {
+          if (Math.hypot(x - c.x, y - c.y) < c.r + 12) {
+            handleControlHit(c);
+            hitControl = true;
+          }
+        });
+
+        // 在畫布下方區域揮動時，畫出彩色軌跡並轉化為音樂
+        if (!hitControl && y > 100) {
+          if (prevPos[idx]) {
+            paintCtx.beginPath();
+            paintCtx.moveTo(prevPos[idx].x, prevPos[idx].y);
+            paintCtx.lineTo(x, y);
+            paintCtx.strokeStyle = currentMode === 'red' ? '#FF4757' : (currentMode === 'yellow' ? '#FFA502' : '#1E90FF');
+            paintCtx.lineWidth = currentMode === 'red' ? 14 : 8;
+            paintCtx.stroke();
+
+            // 移動距離足夠時觸發對應樂器聲音
+            if (Math.hypot(x - prevPos[idx].x, y - prevPos[idx].y) > 6) {
+              triggerMusicByStroke(tip.y);
+            }
+          }
+          prevPos[idx] = { x, y };
+        } else {
+          prevPos[idx] = null;
+        }
+
+        // 指尖魔法光環
+        canvasCtx.beginPath();
+        canvasCtx.arc(x, y, 12, 0, 2 * Math.PI);
+        canvasCtx.fillStyle = '#FFFFFF';
+        canvasCtx.fill();}
+}
+prevPos[idx] = { x, y };
+} else {
+prevPos[idx] = null;
+}
+canvasCtx.beginPath();
+canvasCtx.arc(x, y, 12, 0, 2 * Math.PI);
+canvasCtx.fillStyle = '#FFFFFF';
+canvasCtx.fill();
+});
+} else {
+prevPos = [null, null];
+}
+}
+const hands = new Hands({locateFile: (file) => {
+return https://jsdelivr.net{file};
+}});
+hands.setOptions({
+maxNumHands: 2,
+modelComplexity: 1,
+minDetectionConfidence: 0.6,
+minTrackingConfidence: 0.6
+});
+hands.onResults(onResults);
+function startCamera() {
+document.getElementById('startBtn').style.display = 'none';
+statusText.innerText = "⏳ 正在啟動 AI 體感引擎，請按「允許」開啟鏡頭...";
+if (audioCtx.state === 'suspended') audioCtx.resume();
+const camera = new Camera(videoElement, {
+onFrame: async () => {
+await hands.send({image: videoElement});
+},
+width: 640,
+height: 480
+});
+camera.start();
+}
