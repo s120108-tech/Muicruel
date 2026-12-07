@@ -22,7 +22,7 @@
 <body>
 <header>
   <h1>🎨 AI 體感魔法畫筆 × 音樂治療互動系統</h1>
-  <p class="sub">專題研習作品｜透過鏡頭動作感應與觸控畫筆，將視覺軌跡轉化為治癒旋律</p>
+  <p class="sub">專題研習作品｜揮動雙手畫出流星般消散的光影軌跡，即時轉化為治癒旋律</p>
 </header>
 <div class="stage">
   <p id="status">準備就緒！請按下方按鈕啟動鏡頭與互動音樂舞台</p>
@@ -36,7 +36,6 @@
     <button class="m-btn" style="background:#FFA502" onclick="mode='yellow'">🟡 鋼琴和弦</button>
     <button class="m-btn" style="background:#1E90FF" onclick="mode='blue'">🔵 弦樂旋律</button>
     <button class="m-btn" style="background:#2ED573" onclick="toggleAI()">🤖 AI 自動作曲</button>
-    <button class="m-btn" style="background:#747D8C" onclick="ctx.clearRect(0,0,640,480)">🧹 清除畫布</button>
   </div>
 </div>
 <script>
@@ -91,6 +90,16 @@
     }
   }
 
+  // 讓畫面上的線條與光點在出現後即刻漸淡消失
+  function fadeTrails() {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+    ctx.fillRect(0, 0, 640, 480);
+    ctx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(fadeTrails);
+  }
+  fadeTrails();
+
   function getPos(e) {
     const rect = canvas.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -104,7 +113,7 @@
     const p = getPos(e);
     ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(p.x, p.y);
     ctx.strokeStyle = mode === 'red' ? '#FF4757' : (mode === 'yellow' ? '#FFA502' : '#1E90FF');
-    ctx.lineWidth = mode === 'red' ? 14 : 8; ctx.stroke();
+    ctx.lineWidth = mode === 'red' ? 16 : 10; ctx.stroke();
     lastX = p.x; lastY = p.y; triggerSound(p.y/480);
   });
   window.addEventListener('pointerup', () => drawing = false);
@@ -112,7 +121,7 @@
   const motionCanvas = document.createElement('canvas');
   motionCanvas.width = 64; motionCanvas.height = 48;
   const mCtx = motionCanvas.getContext('2d');
-  let prevFrame = null;
+  let prevFrame = null, lastMotionX = null, lastMotionY = null;
 
   function detectMotion() {
     if (video.readyState >= 2) {
@@ -128,10 +137,15 @@
         }
         if (count > 15) {
           const mx = (sumX / count) * 10, my = (sumY / count) * 10;
-          ctx.beginPath(); ctx.arc(mx, my, 16, 0, Math.PI*2);
-          ctx.fillStyle = mode === 'red' ? 'rgba(255,71,87,0.6)' : (mode === 'yellow' ? 'rgba(255,165,2,0.6)' : 'rgba(30,144,255,0.6)');
-          ctx.fill();
+          if (lastMotionX !== null && Math.hypot(mx - lastMotionX, my - lastMotionY) < 180) {
+            ctx.beginPath(); ctx.moveTo(lastMotionX, lastMotionY); ctx.lineTo(mx, my);
+            ctx.strokeStyle = mode === 'red' ? '#FF4757' : (mode === 'yellow' ? '#FFA502' : '#1E90FF');
+            ctx.lineWidth = mode === 'red' ? 16 : 10; ctx.stroke();
+          }
+          lastMotionX = mx; lastMotionY = my;
           triggerSound(my / 480);
+        } else {
+          lastMotionX = null; lastMotionY = null;
         }
       }
       prevFrame = new Uint8ClampedArray(frame);
@@ -142,7 +156,7 @@
   async function initStage() {
     if (audioCtx.state === 'suspended') audioCtx.resume();
     document.getElementById('startBtn').style.display = 'none';
-    statusEl.innerText = "✨ 舞台已啟動！請對著鏡頭揮動雙手，或直接在畫布上滑動創作！";
+    statusEl.innerText = "✨ 舞台已啟動！揮動雙手或滑動螢幕，畫出會自動消散的魔法旋律！";
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
       video.srcObject = stream;
