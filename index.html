@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI 魔法畫筆與體感音樂指揮台</title>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
   <style>
     body { font-family: "PingFang HK", sans-serif; background: #1A1A2E; color: #FFF; margin: 0; text-align: center; }
@@ -27,7 +26,7 @@
   <p id="status">點擊下方按鈕開啟鏡頭，用食指在空中畫畫！</p>
   <button class="btn" id="startBtn" onclick="startCamera()">📷 啟動體感魔法舞台</button>
   <div class="box">
-    <video id="input_video" playsinline></video>
+    <video id="input_video" playsinline autoplay muted></video>
     <canvas id="output_canvas" width="640" height="480"></canvas>
   </div>
 </div>
@@ -104,6 +103,7 @@
   }
 
   function onResults(results) {
+    statusText.innerText = "✨ 舞台已啟動！在鏡頭前揮動食指畫畫，觸碰上方圓圈切換模式！";
     canvasCtx.save(); canvasCtx.clearRect(0, 0, 640, 480);
     canvasCtx.translate(640, 0); canvasCtx.scale(-1, 1);
     canvasCtx.drawImage(results.image, 0, 0, 640, 480); canvasCtx.restore();
@@ -156,11 +156,25 @@
   hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.6, minTrackingConfidence: 0.6 });
   hands.onResults(onResults);
 
-  function startCamera() {
+  async function processFrame() {
+    if (videoElement.readyState >= 2) {
+      await hands.send({image: videoElement});
+    }
+    requestAnimationFrame(processFrame);
+  }
+
+  async function startCamera() {
     document.getElementById('startBtn').style.display = 'none';
-    statusText.innerText = "⏳ 正在啟動鏡頭，請按「允許」...";
+    statusText.innerText = "⏳ 正在向 iPad 請求相機權限，請按「允許」...";
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    new Camera(videoElement, { onFrame: async () => await hands.send({image: videoElement}), width: 640, height: 480 }).start();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 }, audio: false });
+      videoElement.srcObject = stream;
+      await videoElement.play();
+      processFrame();
+    } catch (err) {
+      statusText.innerText = "❌ 無法開啟相機：" + err.message + "（請確認 iPad 設定已允許瀏覽器使用相機）";
+    }
   }
 </script>
 </body>
