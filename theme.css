@@ -1,0 +1,51 @@
+:root {
+  --bg-color: #f4f7f6;
+  --text-color: #222222;
+}
+[data-theme="dark"] {
+  --bg-color: #121212;
+  --text-color: #f0f0f0;
+}
+body {
+  background-color: var(--bg-color) !important;
+  color: var(--text-color) !important;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.theme-toggle {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 9999;
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid #888;
+  background-color: rgba(255, 255, 255, 0.85);
+  color: #222;
+  font-weight: bold;
+  cursor: pointer;
+}
+[data-theme="dark"] .theme-toggle {
+  background-color: rgba(30, 30, 30, 0.85);
+  color: #fff;
+}
+
+/* 按鈕懸停與點擊發光放大特效 */
+.btn, .m-btn {
+  transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.2s ease !important;
+}
+
+.btn:hover, .m-btn:hover {
+  transform: scale(1.1) !important;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.8), 0 0 30px rgba(78, 205, 196, 0.6) !important;
+}
+
+.btn:active, .m-btn:active {
+  transform: scale(0.96) !important;
+}
+
+/* 當前選中模式的持續發光放大效果 */
+.active-mode {
+  transform: scale(1.14) !important;
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.95), 0 0 32px rgba(255, 255, 255, 0.75) !important;
+  border: 3px solid #FFFFFF !important;
+}

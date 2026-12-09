@@ -22,19 +22,19 @@
 <body>
 <header>
   <h1>🎨 AI 體感魔法畫筆 × 音樂治療互動系統</h1>
-  <p class="sub">專題研習作品｜揮動雙手畫出流星般消散的光影軌跡，即時轉化為治癒旋律</p>
+  <p class="sub">專題研習作品｜揮動雙手畫出連續發光軌跡，即時轉化為治癒旋律</p>
 </header>
 <div class="stage">
-  <p id="status">準備就緒！請按下方按鈕啟動鏡頭與互動音樂舞台</p>
+  <p id="status">準備就緒！請先關閉 iPad 靜音模式，再按下方按鈕啟動</p>
   <button class="btn" id="startBtn" onclick="initStage()">📷 啟動體感音樂舞台</button>
   <div class="box">
     <video id="cam" playsinline autoplay muted></video>
     <canvas id="draw" width="640" height="480"></canvas>
   </div>
   <div class="bar">
-    <button class="m-btn" style="background:#FF4757" onclick="mode='red'">🔴 鼓點節奏</button>
-    <button class="m-btn" style="background:#FFA502" onclick="mode='yellow'">🟡 鋼琴和弦</button>
-    <button class="m-btn" style="background:#1E90FF" onclick="mode='blue'">🔵 弦樂旋律</button>
+    <button class="m-btn" style="background:#FF4757" onclick="setMode('red')">🔴 鼓點節奏</button>
+    <button class="m-btn" style="background:#FFA502" onclick="setMode('yellow')">🟡 鋼琴和弦</button>
+    <button class="m-btn" style="background:#1E90FF" onclick="setMode('blue')">🔵 弦樂旋律</button>
     <button class="m-btn" style="background:#2ED573" onclick="toggleAI()">🤖 AI 自動作曲</button>
   </div>
 </div>
@@ -43,33 +43,96 @@
   const canvas = document.getElementById('draw');
   const ctx = canvas.getContext('2d');
   const statusEl = document.getElementById('status');
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
   let mode = 'yellow', drawing = false, lastX = 0, lastY = 0, lastTime = 0;
   let aiTimer = null, aiOn = false;
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  let lines = [];
+  let audioCtx = null;
   const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
 
-  function playNote(freq, dur, vol, type='sine') {
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-    osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
-    gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  // 強制解鎖 iPad Safari 音訊系統
+  function unlockAudio() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    // 播放一個極短的緩衝音喚醒 iPad 硬件喇叭
+    const buffer = audioCtx.createBuffer(1, 1, 22050);
+    const source = audioCtx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audioCtx.destination);
+    source.start(0);
   }
 
+  function playNote(freq, dur, vol, type='sine') {
+    unlockAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+
+  function setMode(m) {
+    unlockAudio();
+    mode = m;
+    // 點擊切換按鈕時立即發出測試提示音
+    if (m === 'red') playNote(160, 0.25, 0.7, 'triangle');
+    else if (m === 'yellow') playNote(523.25, 0.4, 0.4, 'sine');
+    else playNote(392.00, 0.4, 0.35, 'sawtooth');
+  }
+
+  function getColor() {
+    return mode === 'red' ? '#FF4757' : (mode === 'yellow' ? '#FFA502' : '#1E90FF');
+  }
+
+  function addLine(x1, y1, x2, y2) {
+    lines.push({ x1, y1, x2, y2, color: getColor(), width: mode === 'red' ? 16 : 12, alpha: 1.0 });
+  }
+
+  function renderLines() {
+    ctx.clearRect(0, 0, 640, 480);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const l = lines[i];
+      ctx.save();
+      ctx.globalAlpha = l.alpha;
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = l.color;
+      ctx.strokeStyle = l.color;
+      ctx.lineWidth = l.width;
+      ctx.beginPath();
+      ctx.moveTo(l.x1, l.y1);
+      ctx.lineTo(l.x2, l.y2);
+      ctx.stroke();
+      ctx.restore();
+      l.alpha -= 0.035;
+      if (l.alpha <= 0) lines.splice(i, 1);
+    }
+    requestAnimationFrame(renderLines);
+  }
+  renderLines();
+
   function toggleAI() {
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    unlockAudio();
     if (aiOn) { clearInterval(aiTimer); aiOn = false; statusEl.innerText = "⏸️ 已暫停 AI 自動作曲"; }
     else {
       aiOn = true; statusEl.innerText = "🤖 AI 正在即時演算出五聲音階治癒旋律！";
       let step = 0;
       aiTimer = setInterval(() => {
-        if (step % 4 === 0) playNote(scale[Math.floor(Math.random()*4)]/2, 1.6, 0.18);
-        playNote(scale[Math.floor(Math.random()*scale.length)], 0.8, 0.14);
+        if (step % 4 === 0) playNote(scale[Math.floor(Math.random()*4)]/2, 1.6, 0.35);
+        playNote(scale[Math.floor(Math.random()*scale.length)], 0.8, 0.3);
         step++;
       }, 450);
     }
@@ -80,25 +143,10 @@
   function triggerSound(yRatio) {
     if (Date.now() - lastTime < 180) return;
     lastTime = Date.now();
-    if (mode === 'red') {
-      playNote(yRatio < 0.5 ? 180 : 110, 0.2, 0.5, 'triangle');
-    } else if (mode === 'yellow') {
-      chords[cIdx++ % 4].forEach(f => playNote(f, 0.6, 0.15));
-    } else {
-      const f = scale[Math.min(7, Math.max(0, Math.floor((1 - yRatio) * 8)))];
-      playNote(f, 0.4, 0.12, 'sawtooth');
-    }
+    if (mode === 'red') playNote(yRatio < 0.5 ? 180 : 110, 0.25, 0.8, 'triangle');
+    else if (mode === 'yellow') chords[cIdx++ % 4].forEach(f => playNote(f, 0.6, 0.28));
+    else playNote(scale[Math.min(7, Math.max(0, Math.floor((1 - yRatio) * 8)))], 0.45, 0.25, 'sawtooth');
   }
-
-  // 讓畫面上的線條與光點在出現後即刻漸淡消失
-  function fadeTrails() {
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
-    ctx.fillRect(0, 0, 640, 480);
-    ctx.globalCompositeOperation = 'source-over';
-    requestAnimationFrame(fadeTrails);
-  }
-  fadeTrails();
 
   function getPos(e) {
     const rect = canvas.getBoundingClientRect();
@@ -107,13 +155,11 @@
     return { x: (clientX - rect.left) * (640 / rect.width), y: (clientY - rect.top) * (480 / rect.height) };
   }
 
-  canvas.addEventListener('pointerdown', e => { drawing = true; const p = getPos(e); lastX = p.x; lastY = p.y; triggerSound(p.y/480); });
+  canvas.addEventListener('pointerdown', e => { unlockAudio(); drawing = true; const p = getPos(e); lastX = p.x; lastY = p.y; triggerSound(p.y/480); });
   canvas.addEventListener('pointermove', e => {
     if (!drawing) return;
     const p = getPos(e);
-    ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(p.x, p.y);
-    ctx.strokeStyle = mode === 'red' ? '#FF4757' : (mode === 'yellow' ? '#FFA502' : '#1E90FF');
-    ctx.lineWidth = mode === 'red' ? 16 : 10; ctx.stroke();
+    addLine(lastX, lastY, p.x, p.y);
     lastX = p.x; lastY = p.y; triggerSound(p.y/480);
   });
   window.addEventListener('pointerup', () => drawing = false);
@@ -121,7 +167,7 @@
   const motionCanvas = document.createElement('canvas');
   motionCanvas.width = 64; motionCanvas.height = 48;
   const mCtx = motionCanvas.getContext('2d');
-  let prevFrame = null, lastMotionX = null, lastMotionY = null;
+  let prevFrame = null, lastMX = null, lastMY = null, missCount = 0;
 
   function detectMotion() {
     if (video.readyState >= 2) {
@@ -130,22 +176,22 @@
       if (prevFrame) {
         let sumX = 0, sumY = 0, count = 0;
         for (let i = 0; i < frame.length; i += 16) {
-          if (Math.abs(frame[i] - prevFrame[i]) > 45) {
+          if (Math.abs(frame[i] - prevFrame[i]) > 35) {
             const px = (i / 4) % 64, py = Math.floor((i / 4) / 64);
             sumX += (64 - px); sumY += py; count++;
           }
         }
-        if (count > 15) {
-          const mx = (sumX / count) * 10, my = (sumY / count) * 10;
-          if (lastMotionX !== null && Math.hypot(mx - lastMotionX, my - lastMotionY) < 180) {
-            ctx.beginPath(); ctx.moveTo(lastMotionX, lastMotionY); ctx.lineTo(mx, my);
-            ctx.strokeStyle = mode === 'red' ? '#FF4757' : (mode === 'yellow' ? '#FFA502' : '#1E90FF');
-            ctx.lineWidth = mode === 'red' ? 16 : 10; ctx.stroke();
-          }
-          lastMotionX = mx; lastMotionY = my;
+        if (count > 8) {
+          missCount = 0;
+          const rawX = (sumX / count) * 10, rawY = (sumY / count) * 10;
+          const mx = lastMX !== null ? lastMX * 0.4 + rawX * 0.6 : rawX;
+          const my = lastMY !== null ? lastMY * 0.4 + rawY * 0.6 : rawY;
+          if (lastMX !== null) addLine(lastMX, lastMY, mx, my);
+          lastMX = mx; lastMY = my;
           triggerSound(my / 480);
         } else {
-          lastMotionX = null; lastMotionY = null;
+          missCount++;
+          if (missCount > 6) { lastMX = null; lastMY = null; }
         }
       }
       prevFrame = new Uint8ClampedArray(frame);
@@ -154,9 +200,11 @@
   }
 
   async function initStage() {
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    unlockAudio();
+    // 按下啟動按鈕瞬間先播放一聲清脆的歡迎和弦，確認喇叭已啟動
+    playNote(523.25, 0.5, 0.5, 'sine');
     document.getElementById('startBtn').style.display = 'none';
-    statusEl.innerText = "✨ 舞台已啟動！揮動雙手或滑動螢幕，畫出會自動消散的魔法旋律！";
+    statusEl.innerText = "✨ 舞台與音效已啟動！揮動雙手或滑動螢幕創作音樂！";
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
       video.srcObject = stream;
