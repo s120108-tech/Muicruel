@@ -3,32 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>雙手合奏 AI 體感音樂</title>
+<title>童樂五感 PentaPlay｜AI 雙手合奏音樂治療系統</title>
+<link rel="stylesheet" href="theme.css">
 <style>
-  body { font-family: sans-serif; background: #121223; color: #FFF; margin: 0; text-align: center; }
-  header { background: linear-gradient(135deg, #E94560, #533483); padding: 12px; }
-  .stage { max-width: 720px; margin: 10px auto; padding: 10px; background: #1B243B; border-radius: 16px; }
-  .box { position: relative; width: 100%; max-width: 640px; margin: 0 auto; border-radius: 12px; overflow: hidden; aspect-ratio: 4/3; border: 2px solid #E94560; }
+  body { font-family: "PingFang HK", sans-serif; background: #121223; color: #FFF; margin: 0; text-align: center; }
+  nav { background: #1B243B; padding: 12px; display: flex; justify-content: center; gap: 15px; border-bottom: 2px solid #E94560; flex-wrap: wrap; }
+  nav a { color: #FFF; text-decoration: none; font-weight: bold; padding: 6px 14px; border-radius: 20px; background: rgba(255,255,255,0.1); }
+  nav a:hover, nav a.active { background: #E94560; }
+  header { background: linear-gradient(135deg, #E94560, #533483); padding: 18px 12px; border-radius: 0 0 24px 24px; }
+  .stage { max-width: 760px; margin: 15px auto; padding: 14px; background: #1B243B; border-radius: 18px; box-shadow: 0 8px 25px rgba(0,0,0,0.4); }
+  .box { position: relative; width: 100%; max-width: 640px; margin: 0 auto; border-radius: 14px; overflow: hidden; aspect-ratio: 4/3; border: 3px solid #E94560; background: #0A192F; }
   video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
   canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; }
-  .btn { background: #FF6B6B; color: #FFF; border: none; padding: 10px 24px; font-size: 1rem; border-radius: 30px; cursor: pointer; margin: 8px; font-weight: bold; }
-  .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .box-h { background: rgba(255,255,255,0.08); padding: 8px; border-radius: 10px; }
-  .ibtn { padding: 6px 8px; margin: 2px; border-radius: 8px; border: 2px solid transparent; color: #FFF; font-size: 0.8rem; font-weight: bold; }
-  .ibtn.act { border-color: #FFF; box-shadow: 0 0 8px #FFF; }
+  .btn { background: #FF6B6B; color: #FFF; border: none; padding: 12px 26px; font-size: 1.05rem; border-radius: 30px; cursor: pointer; margin: 10px; font-weight: bold; }
+  .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .box-h { background: rgba(255,255,255,0.08); padding: 10px; border-radius: 12px; }
+  .ibtn { padding: 7px 9px; margin: 2px; border-radius: 10px; border: 2px solid transparent; color: #FFF; font-size: 0.85rem; font-weight: bold; cursor: pointer; }
+  .ibtn.act { border-color: #FFF; box-shadow: 0 0 10px #FFF; transform: scale(1.05); }
+  .features { max-width: 820px; margin: 25px auto 40px; padding: 0 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 12px; }
+  .card { background: #1B243B; padding: 14px 10px; border-radius: 14px; border-top: 4px solid #4ECDC4; font-size: 0.85rem; }
+  .card h4 { margin: 6px 0; color: #FFE66D; font-size: 1rem; }
 </style>
 </head>
 <body>
-<header><h2 style="margin:0">🙌 雙手合奏 AI 體感音樂舞台</h2></header>
+<nav>
+  <a href="index.html" class="active">🏠 雙手合奏主舞台</a>
+  <a href="stage.html">🎭 進階互動舞台</a>
+  <a href="education.html">📚 音樂治療教育專區</a>
+</nav>
+<header>
+  <h2 style="margin:0">🙌 童樂五感 PentaPlay｜雙手合奏 AI 體感音樂舞台</h2>
+  <p style="margin:5px 0 0;font-size:0.9rem;color:#EAEAEA">專題研習整合版｜左右手自選 5 大樂器 × 閃光追蹤 × 五大治療特色</p>
+</header>
 <div class="stage">
-  <div id="st" style="color:#4ECDC4;font-weight:bold">請關閉靜音後點擊啟動</div>
-  <button class="btn" id="sbtn" onclick="start()">📷 啟動雙手舞台</button>
+  <div id="st" style="color:#4ECDC4;font-weight:bold">請關閉 iPad 靜音模式後點擊啟動</div>
+  <button class="btn" id="sbtn" onclick="start()">📷 啟動雙手體感舞台</button>
   <div class="box"><video id="v" playsinline autoplay muted></video><canvas id="c" width="640" height="480"></canvas></div>
   <div class="panel">
-    <div class="box-h"><div>👈 左手樂器</div><div id="lBtns"></div></div>
-    <div class="box-h"><div>👉 右手樂器</div><div id="rBtns"></div></div>
+    <div class="box-h"><div style="margin-bottom:6px;font-weight:bold">👈 左手樂器（左半區）</div><div id="lBtns"></div></div>
+    <div class="box-h"><div style="margin-bottom:6px;font-weight:bold">👉 右手樂器（右半區）</div><div id="rBtns"></div></div>
+  </div>
+  <div style="margin-top:10px">
+    <button class="ibtn" style="background:#2ED573;color:#121223;padding:9px 18px" onclick="toggleAI()">🤖 開關 AI 自動治癒伴奏</button>
   </div>
 </div>
+
+<section class="features">
+  <h3>🌟 五大音樂治療核心特色</h3>
+  <div class="grid">
+    <div class="card"><div>👁️</div><h4>1. 視覺追蹤</h4><p>閃光追蹤準星訓練兒童視覺專注與手眼協調。</p></div>
+    <div class="card"><div>👂</div><h4>2. 聽覺辨識</h4><p>5 大樂器音色刺激聽覺神經與音高感知。</p></div>
+    <div class="card"><div>🙌</div><h4>3. 雙手律動</h4><p>左右手獨立控制，強化大肌肉與雙側協調。</p></div>
+    <div class="card"><div>💖</div><h4>4. 情緒減壓</h4><p>AI 五聲音階自動伴奏幫助舒緩焦慮情緒。</p></div>
+    <div class="card"><div>🗣️</div><h4>5. 親子合奏</h4><p>支援雙人同時左右手合奏，增進互動溝通。</p></div>
+  </div>
+</section>
+
+<script src="theme.js"></script>
 <script>
   const v = document.getElementById('v'), c = document.getElementById('c'), ctx = c.getContext('2d');
   const insts = [
@@ -38,7 +70,7 @@
     { id: 'box', name: '🎐八音盒', col: '#9B59B6' },
     { id: 'harp', name: '🎸豎琴', col: '#1ABC9C' }
   ];
-  let L = 'drum', R = 'piano', tL = null, tR = null, timeL = 0, timeR = 0, lines = [], pulses = [], actx = null;
+  let L = 'drum', R = 'piano', tL = null, tR = null, timeL = 0, timeR = 0, lines = [], pulses = [], actx = null, aiT = null, aiOn = false;
   const scale = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
 
   function renderBtns() {
@@ -52,6 +84,8 @@
   function unlock() {
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
+    const b = actx.createBuffer(1, 1, 22050), s = actx.createBufferSource();
+    s.buffer = b; s.connect(actx.destination); s.start(0);
   }
   function pick(h, id) { unlock(); if (h==='L') L=id; else R=id; renderBtns(); play(id, 0.5); }
 
@@ -67,17 +101,30 @@
     if (id==='drum') {
       unlock(); const now = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
       o.frequency.setValueAtTime(y<0.5?200:130, now); o.frequency.exponentialRampToValueAtTime(35, now+0.2);
-      g.gain.setValueAtTime(0.8, now); g.gain.exponentialRampToValueAtTime(0.01, now+0.2);
+      g.gain.setValueAtTime(0.85, now); g.gain.exponentialRampToValueAtTime(0.01, now+0.2);
       o.connect(g); g.connect(actx.destination); o.start(now); o.stop(now+0.2);
-    } else if (id==='piano') { [f, f*1.25, f*1.5].forEach(n => tone(n, 0.5, 0.2)); }
+    } else if (id==='piano') { [f, f*1.25, f*1.5].forEach(n => tone(n, 0.5, 0.22)); }
     else if (id==='flute') { tone(f, 0.4, 0.3, 'triangle'); }
     else if (id==='box') { tone(f*2, 0.6, 0.25); }
     else { tone(f, 0.5, 0.2, 'triangle'); setTimeout(() => tone(f*1.5, 0.5, 0.18, 'triangle'), 60); }
   }
 
+  function toggleAI() {
+    unlock();
+    if (aiOn) { clearInterval(aiT); aiOn = false; document.getElementById('st').innerText = '⏸️ 已暫停 AI 自動伴奏'; }
+    else {
+      aiOn = true; document.getElementById('st').innerText = '🤖 AI 五聲音階治癒伴奏已啟動！';
+      let s = 0;
+      aiT = setInterval(() => {
+        if (s++ % 4 === 0) tone(scale[Math.floor(Math.random()*4)]/2, 1.5, 0.25);
+        tone(scale[Math.floor(Math.random()*8)], 0.75, 0.2);
+      }, 450);
+    }
+  }
+
   function loop() {
     ctx.clearRect(0, 0, 640, 480);
-    ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.moveTo(320,0); ctx.lineTo(320,480); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.setLineDash([6,6]); ctx.beginPath(); ctx.moveTo(320,0); ctx.lineTo(320,480); ctx.stroke(); ctx.setLineDash([]);
     lines.forEach((l, i) => {
       ctx.strokeStyle = l.col; ctx.globalAlpha = l.a; ctx.lineWidth = 10; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();
