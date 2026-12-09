@@ -22,7 +22,7 @@
 <body>
 <header>
   <h1>🎨 AI 體感魔法畫筆 × 音樂治療互動系統</h1>
-  <p class="sub">專題研習作品｜揮動雙手畫出連續發光軌跡，即時轉化為治癒旋律</p>
+  <p class="sub">專題研習作品｜揮動雙手畫出連續發光軌跡，即時敲擊鼓點與治癒旋律</p>
 </header>
 <div class="stage">
   <p id="status">準備就緒！請先關閉 iPad 靜音模式，再按下方按鈕啟動</p>
@@ -32,9 +32,9 @@
     <canvas id="draw" width="640" height="480"></canvas>
   </div>
   <div class="bar">
-    <button class="m-btn" style="background:#FF4757" onclick="setMode('red')">🔴 鼓點節奏</button>
-    <button class="m-btn" style="background:#FFA502" onclick="setMode('yellow')">🟡 鋼琴和弦</button>
-    <button class="m-btn" style="background:#1E90FF" onclick="setMode('blue')">🔵 弦樂旋律</button>
+    <button class="m-btn" style="background:#FF4757" onclick="setMode('red')">🥁 敲鼓節奏</button>
+    <button class="m-btn" style="background:#FFA502" onclick="setMode('yellow')">🎹 鋼琴和弦</button>
+    <button class="m-btn" style="background:#1E90FF" onclick="setMode('blue')">🎶 柔和長笛</button>
     <button class="m-btn" style="background:#2ED573" onclick="toggleAI()">🤖 AI 自動作曲</button>
   </div>
 </div>
@@ -44,27 +44,66 @@
   const ctx = canvas.getContext('2d');
   const statusEl = document.getElementById('status');
 
-  let mode = 'yellow', drawing = false, lastX = 0, lastY = 0, lastTime = 0;
+  let mode = 'red', drawing = false, lastX = 0, lastY = 0, lastTime = 0;
   let aiTimer = null, aiOn = false;
   let lines = [];
   let audioCtx = null;
   const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
 
-  // 強制解鎖 iPad Safari 音訊系統
   function unlockAudio() {
     if (!audioCtx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AudioContext();
     }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-    // 播放一個極短的緩衝音喚醒 iPad 硬件喇叭
+    if (audioCtx.state === 'suspended') audioCtx.resume();
     const buffer = audioCtx.createBuffer(1, 1, 22050);
     const source = audioCtx.createBufferSource();
     source.buffer = buffer;
     source.connect(audioCtx.destination);
     source.start(0);
+  }
+
+  // 真實打鼓合成器（上方清脆小鼓 Snare，下方渾厚大鼓 Kick）
+  function playRealDrum(yRatio) {
+    unlockAudio();
+    const now = audioCtx.currentTime;
+    if (yRatio < 0.5) {
+      // 上半部：清脆小鼓/拍手聲 (Snare)
+      const bufferSize = audioCtx.sampleRate * 0.15;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 1000;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.6, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(now);
+    } else {
+      // 下半部：重低音大鼓 (Kick Drum)
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.exponentialRampToValueAtTime(35, now + 0.25);
+
+      gain.gain.setValueAtTime(0.95, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
   }
 
   function playNote(freq, dur, vol, type='sine') {
@@ -86,10 +125,9 @@
   function setMode(m) {
     unlockAudio();
     mode = m;
-    // 點擊切換按鈕時立即發出測試提示音
-    if (m === 'red') playNote(160, 0.25, 0.7, 'triangle');
+    if (m === 'red') playRealDrum(0.8);
     else if (m === 'yellow') playNote(523.25, 0.4, 0.4, 'sine');
-    else playNote(392.00, 0.4, 0.35, 'sawtooth');
+    else playNote(392.00, 0.4, 0.35, 'triangle');
   }
 
   function getColor() {
@@ -143,9 +181,9 @@
   function triggerSound(yRatio) {
     if (Date.now() - lastTime < 180) return;
     lastTime = Date.now();
-    if (mode === 'red') playNote(yRatio < 0.5 ? 180 : 110, 0.25, 0.8, 'triangle');
+    if (mode === 'red') playRealDrum(yRatio);
     else if (mode === 'yellow') chords[cIdx++ % 4].forEach(f => playNote(f, 0.6, 0.28));
-    else playNote(scale[Math.min(7, Math.max(0, Math.floor((1 - yRatio) * 8)))], 0.45, 0.25, 'sawtooth');
+    else playNote(scale[Math.min(7, Math.max(0, Math.floor((1 - yRatio) * 8)))], 0.45, 0.3, 'triangle');
   }
 
   function getPos(e) {
@@ -201,17 +239,16 @@
 
   async function initStage() {
     unlockAudio();
-    // 按下啟動按鈕瞬間先播放一聲清脆的歡迎和弦，確認喇叭已啟動
-    playNote(523.25, 0.5, 0.5, 'sine');
+    playRealDrum(0.8);
     document.getElementById('startBtn').style.display = 'none';
-    statusEl.innerText = "✨ 舞台與音效已啟動！揮動雙手或滑動螢幕創作音樂！";
+    statusEl.innerText = "🥁 敲鼓模式已啟動！揮動雙手打鼓，或切換鋼琴和弦！";
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
       video.srcObject = stream;
       await video.play();
       detectMotion();
     } catch (err) {
-      statusEl.innerText = "🎨 已進入觸控畫筆模式，請用手指在畫布上滑動創作音樂！";
+      statusEl.innerText = "🥁 已進入觸控模式，用手指在畫布上拍打即可敲鼓！";
     }
   }
 </script>
