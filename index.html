@@ -3,24 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Muicrue（Muzi + Cure）</title>
+<title>Muicrue｜AI 體感音樂治療平台</title>
 <link rel="stylesheet" href="theme.css">
 <style>
-  body { font-family: sans-serif; text-align: center; margin: 0; }
-  .hero { background: linear-gradient(135deg, #E94560, #533483); color: #fff; padding: 50px 15px; border-radius: 0 0 28px 28px; }
-  .box { max-width: 520px; margin: 30px auto; display: grid; gap: 16px; padding: 0 15px; }
-  .btn { display: block; padding: 18px; border-radius: 20px; color: #fff; text-decoration: none; font-size: 1.15rem; font-weight: bold; }
+  body { font-family: "PingFang HK", sans-serif; margin: 0; text-align: center; background: radial-gradient(circle at top, #1f1c47, #0b0c1a 70%) !important; color: #fff !important; min-height: 100vh; }
+  .hero { padding: 60px 20px 30px; }
+  .badge { display: inline-block; padding: 6px 16px; border-radius: 50px; background: rgba(233, 69, 96, 0.2); border: 1px solid #E94560; color: #FF758F; font-size: 0.85rem; font-weight: bold; letter-spacing: 1px; }
+  h1 { font-size: 3.2rem; margin: 14px 0 8px; background: linear-gradient(90deg, #FF6B6B, #FFE66D, #4ECDC4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub { max-width: 520px; margin: 0 auto; color: #B8C1EC; font-size: 1rem; line-height: 1.6; }
+  .grid { max-width: 820px; margin: 35px auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+  .card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 24px; padding: 28px 20px; text-decoration: none; color: #fff; transition: 0.3s; display: flex; flex-direction: column; align-items: center; }
+  .card:hover { transform: translateY(-6px); border-color: #4ECDC4; box-shadow: 0 12px 30px rgba(78, 205, 196, 0.25); }
+  .icon { font-size: 2.8rem; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 8px; font-size: 1.25rem; color: #FFF; }
+  .card p { margin: 0 0 18px; font-size: 0.88rem; color: #A0A8C8; line-height: 1.5; }
+  .pill { padding: 8px 20px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; }
 </style>
 </head>
 <body>
 <div class="hero">
-  <h1>🎵 Muicrue</h1>
-  <p>Muzi（音樂）＋ Cure（治療）｜AI 體感音樂治療平台</p>
+  <div class="badge">MUZI（音樂）× CURE（治療）</div>
+  <h1>Muicrue</h1>
+  <p class="sub">無需樂器基礎，透過 AI 體感捕捉雙手律動，將每一次揮手化為治癒旋律與流動光影。</p>
 </div>
-<div class="box">
-  <a class="btn" style="background:#FF4757" href="dual.html">🙌 雙手療癒合奏舞台 ➔</a>
-  <a class="btn" style="background:#1E90FF" href="stage.html">🎨 魔法光影畫筆 ➔</a>
-  <a class="btn" style="background:#2ED573;color:#121223" href="education.html">🏫 音樂互動課堂 ➔</a>
+<div class="grid">
+  <a class="card" href="dual.html"><div class="icon">🙌</div><h3>雙手療癒舞台</h3><p>左右手獨立自選 5 大樂器，搭配閃光追蹤準星與 AI 伴奏。</p><span class="pill" style="background:#FF4757">立即體驗 ➔</span></a>
+  <a class="card" href="stage.html"><div class="icon">🎨</div><h3>魔法光影畫筆</h3><p>空中繪出流星般消散的發光軌跡，沉浸式五感減壓。</p><span class="pill" style="background:#1E90FF">開始創作 ➔</span></a>
+  <a class="card" href="education.html"><div class="icon">🏫</div><h3>音樂互動課堂</h3><p>專為兒童設計的五聲音階與節奏挑戰，寓教於樂。</p><span class="pill" style="background:#2ED573;color:#0b0c1a">進入課堂 ➔</span></a>
 </div>
 <script src="theme.js"></script>
 </body>
