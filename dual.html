@@ -22,7 +22,7 @@ canvas{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none}
 <header><h2 style="margin:0">🙌 Muicrue｜AI 雙手體感音樂治療平台</h2><p style="margin:4px 0 0;font-size:.85rem;color:#EAEAEA">Muzi（音樂）＋ Cure（治療）｜揮動雙手，用旋律療癒身心</p></header>
 <div class="stage">
 <div id="st" style="color:#4ECDC4;font-weight:bold">歡迎來到 Muicrue！請開啟裝置聲音後點擊啟動</div>
-<button class="btn" id="sbtn" onclick="start()">📷 開啟體感舞台</button>
+<button class="btn" style="background:#FF4757" onclick="addPts(100,'雙手協調挑戰')">🎯 完成雙手挑戰 (+100分)</button><button class="btn" id="sbtn" onclick="start()">📷 開啟體感舞台</button>
 <div class="box"><video id="v" playsinline autoplay muted></video><canvas id="c" width="640" height="480"></canvas></div>
 <div class="panel">
 <div class="box-h"><div>👈 左手樂器</div><div id="lBtns"></div></div>
@@ -124,4 +124,4 @@ async function start(){
   document.getElementById('st').innerText='✨ Muicrue 雙手合奏舞台已開啟！';
   try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});await v.play();detect();}catch(e){}
 }
-</script></body></html>
+</script><script src="account.js"></script></body></html>

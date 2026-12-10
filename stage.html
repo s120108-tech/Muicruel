@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-HK"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Muicrue｜光影畫筆經典版</title><link rel="stylesheet" href="theme.css"><style>
+<!DOCTYPE html><html lang="zh-HK"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Muicrue｜🖐️ 單手光影挑戰舞台</title><link rel="stylesheet" href="theme.css"><style>
 body{font-family:"PingFang HK",sans-serif;background:#1A1A2E;color:#FFF;margin:0;text-align:center}
 header{background:linear-gradient(135deg,#E94560,#533483);padding:18px;border-radius:0 0 25px 25px}
 h1{margin:0;font-size:1.5rem}p.sub{margin:6px 0 0;font-size:.9rem;color:#EAEAEA}
@@ -20,7 +20,7 @@ canvas{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none}
 <div class="stage">
 <p id="status">準備就緒！請按下方按鈕啟動鏡頭與互動音樂舞台</p>
 <p id="handInfo" style="font-size:.9rem;color:#FFD166;margin:4px 0 10px;font-weight:bold">🙌 雙手分軌協奏（預設）：左手 🟡 鋼琴和弦 ｜ 右手 🔵 弦樂旋律</p>
-<button class="btn" id="startBtn" onclick="initStage()">📷 啟動體感音樂舞台</button>
+<button class="btn" style="background:#1E90FF" onclick="addPts(50,'單手光影挑戰')">🎯 完成單手挑戰 (+50分)</button><button class="btn" id="startBtn" onclick="initStage()">📷 啟動體感音樂舞台</button>
 <div class="box"><video id="cam" playsinline autoplay muted></video><canvas id="draw" width="640" height="480"></canvas></div>
 <div class="bar">
 <button class="m-btn" style="background:#FF4757" onclick="mode='red'">🔴 鼓點節奏</button>
@@ -129,4 +129,4 @@ async function initStage(){
     statusEl.innerText='✨ 雙手體感追蹤已啟動！在鏡頭左右兩側揮動雙手即可演奏！';trackHandsCV();
   }catch(err){statusEl.innerText='⚠️ 無法開啟鏡頭：'+err.message;}
 }
-</script><script src="theme.js"></script></body></html>
+</script><script src="theme.js"></script><script src="account.js"></script></body></html>
