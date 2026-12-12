@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-<a href="index.html" class="top-btn">🏠 返回網站主頁</a>
+<a href="index.html?v=120" class="top-btn">🏠 返回網站主頁</a>
 <div class="box">
   <h2 style="color:#FF9F43;margin-top:0">🛠️ Muicrue 管理員控制中心</h2>
   <div class="tools">
@@ -28,7 +28,7 @@
 <script>
 const DB = 'mc_d', DEV_BAN = 'mc_dev_ban';
 if (prompt('🔑 請輸入管理員密碼進入後台：') !== '111514') {
-  document.body.innerHTML = '<h1 style="color:#FF4757;margin-top:80px">❌ 密碼錯誤！</h1><a href="index.html" style="color:#4ECDC4">返回主頁</a>';
+  document.body.innerHTML = '<h1 style="color:#FF4757;margin-top:80px">❌ 密碼錯誤！</h1><a href="index.html?v=120" style="color:#4ECDC4">返回主頁</a>';
   throw new Error('Auth');
 }
 function getD() {
