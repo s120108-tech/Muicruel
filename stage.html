@@ -141,4 +141,4 @@
     document.getElementById('st').innerText = '✨ 單手體感已啟動！請在鏡頭前揮動單手演奏！';
     try { video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }); await video.play(); trackSingle(); } catch (e) {}
   }
-</script></body></html>
+</script><script src="track.js"></script></body></html>

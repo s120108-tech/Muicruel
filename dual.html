@@ -112,8 +112,8 @@ function detect(){
           }
         }
       }
-      if(cL>5){mL=0;const nx=(xL/cL)*10,ny=(yL/cL)*10;if(tL)lines.push({x1:tL.x,y1:tL.y,x2:nx,y2:ny,c:insts.find(x=>x.id===L).c,a:1});tL={x:nx,y:ny};if(Date.now()-timeL>190){timeL=Date.now();play(L,ny/480);pulses.push({x:nx,y:ny,r:12,a:1});}}else if(++mL>6)tL=null;
-      if(cR>5){mR=0;const nx=(xR/cR)*10,ny=(yR/cR)*10;if(tR)lines.push({x1:tR.x,y1:tR.y,x2:nx,y2:ny,c:insts.find(x=>x.id===R).c,a:1});tR={x:nx,y:ny};if(Date.now()-timeR>190){timeR=Date.now();play(R,ny/480);pulses.push({x:nx,y:ny,r:12,a:1});}}else if(++mR>6)tR=null;
+      const res=scanHands(d,prev,true);if(res.L){mL=0;const nx=res.L.x,ny=res.L.y;if(false){const nx=(xL/cL)*10,ny=(yL/cL)*10;if(tL)lines.push({x1:tL.x,y1:tL.y,x2:nx,y2:ny,c:insts.find(x=>x.id===L).c,a:1});tL={x:nx,y:ny};if(Date.now()-timeL>190){timeL=Date.now();play(L,ny/480);pulses.push({x:nx,y:ny,r:12,a:1});}}else tL=null;
+      if(res.R){mR=0;const nx=res.R.x,ny=res.R.y;if(false){const nx=(xR/cR)*10,ny=(yR/cR)*10;if(tR)lines.push({x1:tR.x,y1:tR.y,x2:nx,y2:ny,c:insts.find(x=>x.id===R).c,a:1});tR={x:nx,y:ny};if(Date.now()-timeR>190){timeR=Date.now();play(R,ny/480);pulses.push({x:nx,y:ny,r:12,a:1});}}else tR=null;
     }
     prev=new Uint8ClampedArray(d);
   }
@@ -124,5 +124,5 @@ async function start(){
   document.getElementById('st').innerText='✨ Muicrue 雙手合奏舞台已開啟！';
   try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});await v.play();detect();}catch(e){}
 }
-</script><script src="account.js"></script></body></html>
+</script><script src="account.js"></script><script src="track.js"></script></body></html>
 <script src="vinyl.js"></script>

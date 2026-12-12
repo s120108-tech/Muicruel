@@ -1,11 +1,5 @@
-:root{--bg-color:#f4f7f6;--text-color:#222;--stage-bg:#fff;--card-bg:#fff;--border-color:rgba(150,150,150,.25)}
-[data-theme="dark"]{--bg-color:#121212;--text-color:#f0f0f0;--stage-bg:#16213E;--card-bg:rgba(255,255,255,.07);--border-color:rgba(255,255,255,.15)}
-body{background:var(--bg-color)!important;color:var(--text-color)!important;transition:background .3s,color .3s}
-.theme-toggle{position:fixed;top:15px;right:15px;z-index:9999;padding:8px 16px;border-radius:20px;border:1px solid #888;background:rgba(255,255,255,.85);color:#222;font-weight:bold;cursor:pointer;transition:transform .2s,box-shadow .2s}
-[data-theme="dark"] .theme-toggle{background:rgba(30,30,30,.85);color:#fff}
-.theme-toggle:hover{transform:scale(1.08);box-shadow:0 0 15px rgba(78,205,196,.7)}
-.btn,.m-btn{transition:transform .2s cubic-bezier(.25,.8,.25,1),box-shadow .2s!important}
-.btn:hover,.m-btn:hover{transform:scale(1.1)!important;box-shadow:0 0 18px rgba(255,255,255,.8),0 0 30px rgba(78,205,196,.6)!important}
-.btn:active,.m-btn:active{transform:scale(.96)!important}
-.active-mode{transform:scale(1.14)!important;box-shadow:0 0 18px rgba(255,215,0,.95),0 0 32px rgba(255,255,255,.75)!important;border:3px solid #fff!important}
-.stage{background:var(--stage-bg)!important;color:var(--text-color)!important;transition:background .3s,color .3s}
+:root { --bg: linear-gradient(135deg, #f3e8ff, #e0f2fe); --tx: #0f172a; --cd: rgba(255,255,255,0.88); --sub: #334155; }
+[data-theme="dark"] { --bg: radial-gradient(circle at top, #2e1065, #05050f 75%); --tx: #ffffff; --cd: rgba(20, 20, 48, 0.85); --sub: #cbd5e1; }
+html body { background: var(--bg) !important; color: var(--tx) !important; font-family: "PingFang HK", sans-serif; margin: 0; text-align: center; min-height: 100vh; }
+.theme-toggle { position: fixed; top: 8px; right: 10px; z-index: 9999; padding: 6px 12px; border-radius: 20px; border: 1.5px solid #05d9e8; background: #16213E; color: #fff; font-weight: bold; font-size: .8rem; cursor: pointer; }
+.stage, .card { background: var(--cd) !important; color: var(--tx) !important; border: 1.5px solid rgba(5, 217, 232, 0.4) !important; box-shadow: 0 8px 25px rgba(0,0,0,0.25); }

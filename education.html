@@ -1,128 +1,57 @@
-<!DOCTYPE html><html lang="zh-HK" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Muicrue｜初小音樂教育版 (P.1-P.3)｜AI 體感音樂互動學習平台</title><link rel="stylesheet" href="theme.css"><style>
-body{font-family:"PingFang HK",sans-serif;margin:0;text-align:center;transition:.3s}
-header{background:linear-gradient(135deg,#FF9F43,#EE5253);padding:16px;border-radius:0 0 25px 25px;color:#FFF}
-h1{margin:0;font-size:1.45rem}p.sub{margin:5px 0 0;font-size:.9rem;color:#FFF8E7}
-.home-link{position:fixed;top:15px;left:15px;z-index:9999;padding:8px 16px;border-radius:20px;border:1px solid #888;background:rgba(255,255,255,.9);color:#222;font-weight:bold;text-decoration:none;font-size:.9rem}
-[data-theme="dark"] .home-link{background:rgba(30,30,30,.9);color:#fff}
-.stage{max-width:840px;margin:15px auto;padding:15px;border-radius:20px;box-shadow:0 8px 25px rgba(0,0,0,.4)}
-.edu-panel{display:flex;justify-content:space-around;align-items:center;background:rgba(255,159,67,.15);border:2px solid #FF9F43;border-radius:15px;padding:10px;margin-bottom:12px;flex-wrap:wrap;gap:10px;font-weight:bold}
-.box{position:relative;width:100%;max-width:640px;margin:0 auto;border-radius:16px;overflow:hidden;background:#0F3460;aspect-ratio:4/3;border:3px solid #FF9F43}
-video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-canvas{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none}
-.btn{background:#FF9F43;color:#1A1A2E;border:none;padding:12px 26px;font-size:1.05rem;border-radius:50px;cursor:pointer;margin:5px;font-weight:bold;transition:.2s}
-.bar{display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap}
-.m-btn{padding:9px 15px;border-radius:20px;border:2px solid #FFF;color:#FFF;font-weight:bold;cursor:pointer;font-size:.9rem}
+<!DOCTYPE html><html lang="zh-HK" data-theme="dark"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MUICRUE｜🏫 五聲音階互動課堂</title><link rel="stylesheet" href="theme.css">
+<style>
+nav{padding:10px 75px 10px 10px;background:#16213E;border-bottom:2px solid #2ED573}
+nav a{color:#fff;text-decoration:none;font-weight:bold;padding:6px 14px;border-radius:16px;background:#2ED573;color:#000;font-size:.85rem}
+.stage{max-width:680px;margin:12px auto;padding:14px;border-radius:20px}
+.box{position:relative;width:100%;max-width:600px;margin:0 auto;border-radius:16px;overflow:hidden;aspect-ratio:4/3;border:3px solid #2ED573}
+video,canvas{position:absolute;inset:0;width:100%;height:100%}
+video{object-fit:cover;transform:scaleX(-1)}
+.btn{background:#2ED573;color:#000;border:none;padding:11px 26px;font-size:1rem;border-radius:30px;font-weight:bold;margin:8px;cursor:pointer}
 </style></head><body>
-<a href="index.html" class="home-link">🏠 返回主頁</a>
-<header><h1>🏫 香港初小音樂教育版 (P.1–P.3)｜五聲音階與節奏互動課堂</h1><p class="sub">扣連小學音樂書課程：認識音高 (Do-Re-Mi-So-La)、拍子節奏與力度強弱 (f / p)</p></header>
+<nav><a href="index.html">🏠 返回主頁</a></nav>
 <div class="stage">
-<div class="edu-panel">
-<div id="noteDisplay">🎵 當前音高：等待揮手...</div>
-<div id="dynDisplay">🔊 力度術語：--</div>
-<div id="quizDisplay" style="color:#FFD166">🎯 自由練習模式</div>
-<div id="scoreDisplay" style="color:#2ED573">⭐ 得分：0</div>
+  <h2 style="margin:4px 0;color:#2ED573">🏫 五聲音階互動課堂（無筆純淨版）</h2>
+  <p style="font-size:.9rem;margin:6px 0">上下揮動手掌感應五聲音階（Do - Re - Mi - So - La），僅偵測手部動作！</p>
+  <button class="btn" id="sbtn" onclick="startEdu()">📷 啟動體感課堂</button>
+  <div class="box"><video id="v" playsinline autoplay muted></video><canvas id="c" width="600" height="450"></canvas></div>
 </div>
-<button class="btn" id="startBtn" onclick="initStage()">📷 啟動課堂體感鏡頭</button>
-<button class="btn" style="background:#1DD1A1" onclick="startQuiz()">🎯 開始「聽唱名找音高」挑戰</button>
-<div class="box"><video id="cam" playsinline autoplay muted></video><canvas id="draw" width="640" height="480"></canvas></div>
-<div class="bar">
-<button class="m-btn" style="background:#1E90FF" onclick="eduMode='pitch'">🎼 音高階梯 (Do-Re-Mi-So-La)</button>
-<button class="m-btn" style="background:#FF4757" onclick="eduMode='beat'">🥁 2/4 拍子節奏練習</button>
-<button class="m-btn" id="touchBtn" style="background:#57606f" onclick="toggleTouch(this)">✍️ 觸控模擬：關</button>
-</div></div>
+<script src="account.js"></script><script src="track.js"></script><script src="theme.js"></script>
 <script>
-const video=document.getElementById('cam'),canvas=document.getElementById('draw'),ctx=canvas.getContext('2d');
-const noteDisplay=document.getElementById('noteDisplay'),dynDisplay=document.getElementById('dynDisplay');
-const quizDisplay=document.getElementById('quizDisplay'),scoreDisplay=document.getElementById('scoreDisplay');
-let eduMode='pitch',touchEnabled=false,drawing=false,quizActive=false,targetNoteIdx=-1,score=0,holdCount=0,lastTrigger=0,prevY=null;
-const pentatonic=[{name:'La (高)',freq:440,color:'#A55EEA'},{name:'So',freq:392,color:'#45AAF2'},{name:'Mi',freq:329.63,color:'#26DE81'},{name:'Re',freq:293.66,color:'#FED330'},{name:'Do (低)',freq:261.63,color:'#FC5C65'}];
-const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-function unlockAudio(){if(audioCtx.state==='suspended')audioCtx.resume();}
-function toggleTouch(btn){unlockAudio();touchEnabled=!touchEnabled;btn.innerText=touchEnabled?'✍️ 觸控模擬：開':'✍️ 觸控模擬：關';btn.style.background=touchEnabled?'#9b59b6':'#57606f';}
-function playTone(freq,vol=0.25,type='sine'){
-  unlockAudio();const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-  osc.type=type;osc.frequency.setValueAtTime(freq,audioCtx.currentTime);
-  gain.gain.setValueAtTime(0.01,audioCtx.currentTime);
-  gain.gain.linearRampToValueAtTime(vol,audioCtx.currentTime+0.03);
-  gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.45);
-  osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+0.45);
-}
-function startQuiz(){unlockAudio();quizActive=true;eduMode='pitch';nextQuestion();}
-function nextQuestion(){targetNoteIdx=Math.floor(Math.random()*5);holdCount=0;const t=pentatonic[targetNoteIdx];quizDisplay.innerText=`🎯 請揮手找出：【 ${t.name} 】`;playTone(t.freq,0.3,'triangle');}
-function drawLadderGuides(){
-  ctx.clearRect(0,0,640,480);
-  if(eduMode==='pitch'){
-    const rowH=480/5;
-    pentatonic.forEach((n,i)=>{const y=i*rowH;
-      ctx.fillStyle=(quizActive&&i===targetNoteIdx)?'rgba(255,215,0,.25)':'rgba(255,255,255,.06)';
-      ctx.fillRect(0,y,640,rowH-2);
-      ctx.strokeStyle=n.color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y+rowH);ctx.lineTo(640,y+rowH);ctx.stroke();
-      ctx.fillStyle=n.color;ctx.font='bold 20px sans-serif';ctx.fillText(n.name,18,y+rowH/2+7);
-    });
-  }else{
-    ctx.strokeStyle='rgba(255,255,255,.4)';ctx.setLineDash([10,10]);
-    ctx.beginPath();ctx.moveTo(320,0);ctx.lineTo(320,480);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle='#FF6B6B';ctx.font='bold 22px sans-serif';ctx.fillText('左手：強拍 f (1)',50,45);
-    ctx.fillStyle='#4ECDC4';ctx.fillText('右手：弱拍 p (2)',390,45);
+const v=document.getElementById('v'),c=document.getElementById('c'),ctx=c.getContext('2d');
+const notes=[{n:'La (6)',f:440,col:'#9B59B6'},{n:'So (5)',f:392,col:'#1E90FF'},{n:'Mi (3)',f:329.63,col:'#2ED573'},{n:'Re (2)',f:293.66,col:'#FFA502'},{n:'Do (1)',f:261.63,col:'#FF4757'}];
+let hand=null,lastT=0,actx=null;
+function playNote(f){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.3,actx.currentTime);g.gain.exponentialRampToValueAtTime(.01,actx.currentTime+.4);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.4);}
+const mc=document.createElement('canvas');mc.width=64;mc.height=48;const mctx=mc.getContext('2d');let prev=null;
+function loop(){
+  ctx.clearRect(0,0,600,450);
+  notes.forEach((nt,i)=>{
+    const y=i*90;ctx.fillStyle=nt.col;ctx.globalAlpha=0.18;ctx.fillRect(0,y,600,88);
+    ctx.globalAlpha=0.9;ctx.fillStyle='#fff';ctx.font='bold 18px sans-serif';ctx.fillText(nt.n,18,y+50);
+  });
+  ctx.globalAlpha=1;
+  if(hand){
+    ctx.beginPath();ctx.arc(hand.x,hand.y,22,0,6.28);ctx.fillStyle='#ffe66d';ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();
   }
-}
-function handleHandAction(hx,hy){
-  ctx.beginPath();ctx.arc(hx,hy,18,0,Math.PI*2);ctx.fillStyle='#FFFFFF';ctx.fill();
-  ctx.strokeStyle='#FFD166';ctx.lineWidth=4;ctx.stroke();
-  const speed=prevY!==null?Math.abs(hy-prevY):10;prevY=hy;
-  const isForte=speed>18;
-  dynDisplay.innerText=isForte?'🔊 力度：f (forte 強)':'🔉 力度：p (piano 弱)';
-  const vol=isForte?0.45:0.15;
-  if(Date.now()-lastTrigger<220)return;lastTrigger=Date.now();
-  if(eduMode==='pitch'){
-    const idx=Math.min(4,Math.max(0,Math.floor((hy/480)*5)));
-    const note=pentatonic[idx];
-    noteDisplay.innerText=`🎵 當前音高：${note.name}`;noteDisplay.style.color=note.color;
-    playTone(note.freq,vol,'triangle');
-    if(quizActive&&idx===targetNoteIdx){
-      holdCount++;quizDisplay.innerText=`✨ 對準了！保持住 (${holdCount}/2)...`;
-      if(holdCount>=2){score+=10;scoreDisplay.innerText=`⭐ 得分：${score}`;quizDisplay.innerText='🎉 答對了！+10 分！';setTimeout(nextQuestion,900);}
-    }
-  }else{
-    const isLeft=hx<320;
-    noteDisplay.innerText=isLeft?'🥁 2/4 拍：第 1 拍 (強拍)':'🥢 2/4 拍：第 2 拍 (弱拍)';
-    playTone(isLeft?130:220,isLeft?0.5:0.2,'triangle');
-  }
-}
-canvas.addEventListener('pointerdown',()=>{if(touchEnabled)drawing=true;});
-canvas.addEventListener('pointermove',e=>{
-  if(!drawing||!touchEnabled)return;
-  const rect=canvas.getBoundingClientRect();drawLadderGuides();
-  handleHandAction((e.clientX-rect.left)*(640/rect.width),(e.clientY-rect.top)*(480/rect.height));
-});
-window.addEventListener('pointerup',()=>drawing=false);
-const cvCanvas=document.createElement('canvas');cvCanvas.width=160;cvCanvas.height=120;
-const cvCtx=cvCanvas.getContext('2d',{willReadFrequently:true});let prevFrame=null;
-function loopEduCV(){
-  drawLadderGuides();
-  if(video.readyState>=2){
-    cvCtx.drawImage(video,0,0,160,120);const frame=cvCtx.getImageData(0,0,160,120).data;
-    if(prevFrame){
-      let sx=0,sy=0,count=0;
-      for(let i=0;i<frame.length;i+=4){
-        const r=frame[i],g=frame[i+1],b=frame[i+2];
-        const diff=Math.abs(r-prevFrame[i])+Math.abs(g-prevFrame[i+1])+Math.abs(b-prevFrame[i+2]);
-        if(diff>35&&r>75&&g>30&&b>15&&r>g&&r>b){
-          const px=(i/4)%160,py=Math.floor((i/4)/160),mx=(160-px)*4,my=py*4;
-          if(mx>250&&mx<390&&my<220)continue;
-          sx+=mx;sy+=my;count++;
-        }
+  if(v.readyState>=2){
+    mctx.drawImage(v,0,0,64,48);const d=mctx.getImageData(0,0,64,48).data;
+    if(prev){
+      const res=scanHands(d,prev,false);
+      hand=res.L?{x:res.L.x*(600/640),y:res.L.y*(450/480)}:null;
+      if(hand && Date.now()-lastT>260){
+        lastT=Date.now();
+        const idx=Math.min(4,Math.max(0,Math.floor(hand.y/90)));
+        playNote(notes[idx].f);
       }
-      if(count>10)handleHandAction(sx/count,sy/count);
     }
-    prevFrame=new Uint8ClampedArray(frame);
+    prev=new Uint8ClampedArray(d);
   }
-  requestAnimationFrame(loopEduCV);
+  requestAnimationFrame(loop);
 }
-async function initStage(){
-  unlockAudio();document.getElementById('startBtn').style.display='none';
-  try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
-    video.srcObject=stream;await video.play();loopEduCV();
-  }catch(err){alert('無法開啟鏡頭：'+err.message);}
+async function startEdu(){
+  playNote(523.25);document.getElementById('sbtn').style.display='none';
+  try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});await v.play();loop();}catch(e){}
 }
-</script><script src="theme.js"></script></body></html>
+</script></body></html>
